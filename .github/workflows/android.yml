@@ -26,8 +26,10 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - name: Installer la plateforme Android
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" > /dev/null
+      - name: Accepter les licences du SDK Android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -o 'platforms;android-[0-9.]*' | sort -uV | tail -4
 
       - name: Déterminer la version
         run: |
