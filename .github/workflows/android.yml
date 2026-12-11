@@ -1,0 +1,92 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Déterminer la version
+        run: |
+          BASE=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then NAME="${GITHUB_REF_NAME#v}"; else NAME="$BASE-dev.$GITHUB_RUN_NUMBER"; fi
+          echo "GLYCO_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "Version : $NAME (build $GITHUB_RUN_NUMBER)"
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Copier l'application web dans le projet Android
+        run: npx cap sync android
+
+      - name: Préparer la clé de signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.GLYCO_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/glyco.jks"
+            echo "GLYCO_KEYSTORE=$RUNNER_TEMP/glyco.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secret GLYCO_KEYSTORE_BASE64 absent : l'APK sera signé avec une clé de debug."
+          fi
+
+      - name: Compiler l'APK
+        working-directory: android
+        env:
+          GLYCO_KEYSTORE_PASSWORD: ${{ secrets.GLYCO_KEYSTORE_PASSWORD }}
+          GLYCO_KEY_ALIAS: ${{ secrets.GLYCO_KEY_ALIAS }}
+          GLYCO_KEY_PASSWORD: ${{ secrets.GLYCO_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$GLYCO_KEYSTORE" ]; then
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Glyco.apk"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Glyco.apk"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Glyco-apk
+          path: Glyco.apk
+
+      - name: Publier la version stable
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Glyco.apk
+          generate_release_notes: true
+
+      - name: Publier la préversion de développement
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.GLYCO_VERSION_NAME }}
+          name: Glyco ${{ env.GLYCO_VERSION_NAME }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: Glyco.apk
+          body: Préversion compilée automatiquement depuis la branche main (${{ github.sha }}).

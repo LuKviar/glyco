@@ -1,0 +1,9 @@
+{
+  "appId": "fr.lukasvachet.glyco",
+  "appName": "Glyco",
+  "webDir": "www",
+  "backgroundColor": "#2f5bff",
+  "android": {
+    "allowMixedContent": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "glyco",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Calculateur de dose d'insuline rapide selon la glycémie et le moment de la journée.",
+  "author": "Lukas Vachet",
+  "license": "MIT",
+  "scripts": {
+    "serve": "npx --yes serve www",
+    "android:add": "cap add android",
+    "android:icons": "capacitor-assets generate --android --iconBackgroundColor '#2f5bff' --iconBackgroundColorDark '#14207a' --splashBackgroundColor '#2f5bff' --splashBackgroundColorDark '#14207a'",
+    "android:sync": "cap sync android",
+    "android:build": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}
