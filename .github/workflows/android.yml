@@ -39,6 +39,9 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
+      - name: Tester le calcul des doses
+        run: npm test
+
       - name: Copier l'application web dans le projet Android
         run: npx cap sync android
 

@@ -4,4 +4,7 @@
     <string name="title_activity_main">Glyco</string>
     <string name="package_name">fr.lukasvachet.glyco</string>
     <string name="custom_url_scheme">fr.lukasvachet.glyco</string>
+    <string name="widget_description">Dose normale du moment et dernier calcul</string>
+    <string name="widget_setup">À configurer</string>
+    <string name="widget_tap">Touchez pour ouvrir Glyco</string>
 </resources>

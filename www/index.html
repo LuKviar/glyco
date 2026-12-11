@@ -99,9 +99,10 @@ main{padding-top:20px;padding-bottom:40px}
 .meal{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);min-height:44px;cursor:pointer;font-weight:500}
 .sw{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-#meal:checked+.sw{background:var(--coral)}#meal:checked+.sw::after{transform:translateX(20px)}
-#meal{position:absolute;opacity:0;pointer-events:none}
-#meal:focus-visible+.sw{outline:3px solid var(--coral);outline-offset:2px}
+.swi:checked+.sw{background:var(--coral)}.swi:checked+.sw::after{transform:translateX(20px)}
+.swi{position:absolute;opacity:0;pointer-events:none}
+.swi:focus-visible+.sw{outline:3px solid var(--coral);outline-offset:2px}
+#sRp:checked+.sw{background:var(--blue)}
 .setup{width:100%;min-height:52px;margin-top:16px;font-size:17px}
 .intro{margin:14px 0 0;color:var(--mut)}
 .alert{background:var(--warn);color:var(--warnInk);border-radius:18px;padding:12px 16px;margin-top:14px;font-weight:500;font-size:15px}
@@ -113,7 +114,7 @@ main{padding-top:20px;padding-bottom:40px}
   <div class="calc" id="calc">Saisissez votre glycémie pour obtenir la dose.</div>
   <div class="alert" id="alert" hidden></div>
   <button class="btn pri setup" id="setup">Configurer mon protocole</button>
-  <label class="meal"><input type="checkbox" id="meal"><span class="sw"></span>Je ne prends pas de repas</label>
+  <label class="meal"><input type="checkbox" class="swi" id="meal"><span class="sw"></span>Je ne prends pas de repas</label>
  </section>
 
 <style>
@@ -191,6 +192,25 @@ main{padding-top:20px;padding-bottom:40px}
 .sfoot{position:sticky;bottom:0;background:var(--bg);padding-top:12px;padding-bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;border-top:1px solid var(--line);margin-top:14px}
 .sfoot .pri{flex:1;min-height:52px;font-size:17px}
 .sync{color:var(--mut);font-size:13px;margin-top:14px}
+#rpBox .row:first-child{border-top:1px solid var(--line)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts.full{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.code{display:block;width:100%;min-height:96px;margin-top:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:13px/1.4 ui-monospace,monospace;word-break:break-all;resize:vertical}
+.ok{min-height:22px;margin-top:8px;font-size:14px;font-weight:500;color:var(--mut)}
+.pin{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px max(18px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-bottom))}
+.pin[hidden]{display:none}
+.pin h2{font-size:26px;font-weight:700;text-align:center}
+.pin p{margin:-10px 0 0;color:var(--mut);text-align:center;min-height:24px}
+.pin p.bad{color:var(--coral);font-weight:600}
+.dots{display:flex;gap:16px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);opacity:.5}
+.dots i.f{background:var(--blue);border-color:var(--blue);opacity:1}
+.dots.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.pad button{height:72px;border-radius:50%;background:var(--soft);font:600 28px Outfit,sans-serif}
+.pad button.t{background:none;font:600 15px Inter,sans-serif;color:var(--mut)}
+.pin .lnk{color:var(--mut);font-size:14px;text-decoration:underline;min-height:44px}
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle">
  <div class="shead"><div class="wrap" style="display:flex;align-items:center;gap:10px;width:100%"><h2 id="stitle">Réglages</h2><button class="btn ghost" id="closeSet">Fermer</button></div></div>
@@ -221,11 +241,31 @@ main{padding-top:20px;padding-bottom:40px}
    <p>Facultatif : un rappel s'affiche au moment choisi.</p>
    <div class="row"><label for="sLen">Nom</label><input class="in w" id="sLen" placeholder="Facultatif"></div>
    <div class="row"><label for="sLd">Dose (UI)</label><input class="in" id="sLd" inputmode="numeric" placeholder="UI"></div>
-   <div class="row"><span class="l">Moment du rappel</span><div class="mseg" id="sLm" role="group" aria-label="Moment du rappel"></div></div>
+   <div class="row"><span class="l">Moment de l'injection</span><div class="mseg" id="sLm" role="group" aria-label="Moment de l'injection"></div></div>
+   <div id="rpBox" hidden>
+    <label class="row" style="cursor:pointer"><span class="l">Notification de rappel</span><input type="checkbox" class="swi" id="sRp"><span class="sw"></span></label>
+    <div class="row" id="rpTime"><label for="sRh">Heure du rappel</label><input class="in" type="time" id="sRh"></div>
+   </div>
   </div>
   <div class="grp">
    <h3>Alerte glycémie basse</h3>
    <div class="row"><label for="sHy">Afficher une alerte en dessous de (g/L)</label><input class="in" id="sHy" inputmode="decimal"></div>
+  </div>
+  <div class="grp">
+   <h3>Verrouillage</h3>
+   <p>Un code à 4 chiffres protège les réglages contre une modification par erreur.</p>
+   <div class="row"><span class="l" id="pinTxt">Aucun code</span><div class="acts"><button type="button" class="btn ghost" id="pinSet">Définir</button><button type="button" class="btn ghost" id="pinDel" hidden>Retirer</button></div></div>
+  </div>
+  <div class="grp">
+   <h3>Sauvegarde</h3>
+   <p>Copiez le code de sauvegarde et gardez-le (notes, e-mail) pour retrouver vos réglages sur un autre téléphone.</p>
+   <div class="acts full"><button type="button" class="btn ghost" id="bkCopy">Copier le code</button><button type="button" class="btn ghost" id="bkOpen">Restaurer</button></div>
+   <textarea class="code" id="bkOut" readonly hidden aria-label="Code de sauvegarde"></textarea>
+   <div id="bkIn" hidden>
+    <textarea class="code" id="bkTxt" placeholder="Collez ici votre code GLYCO1:…" aria-label="Code à restaurer"></textarea>
+    <button type="button" class="btn pri" id="bkGo" style="width:100%;margin-top:8px">Restaurer ces réglages</button>
+   </div>
+   <div class="ok" id="bkMsg" role="status"></div>
   </div>
   <div class="serr" id="serr" role="alert"></div>
   <div class="sync">Glyco · réglages enregistrés sur cet appareil</div>
@@ -233,58 +273,42 @@ main{padding-top:20px;padding-bottom:40px}
  </div>
 </div>
 
+<div class="pin" id="pin" hidden role="dialog" aria-modal="true" aria-labelledby="pinT">
+ <h2 id="pinT">Code de verrouillage</h2>
+ <p id="pinP"></p>
+ <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div class="pad" id="pad"></div>
+ <button type="button" class="lnk" id="pinForgot">Code oublié ?</button>
+</div>
+
+<script src="calc.js"></script>
 <script>
 {
-// Aucun protocole par défaut : chacun saisit celui de sa prescription au premier lancement.
-const D={v:1,t:0,rapide:'',lente:'',lenteDose:null,lenteMoment:'soir',doses:{matin:null,midi:null,soir:null},horaires:{matin:'05:00',midi:'11:00',soir:'17:00'},low:0,steps:[],hypo:.7};
-const M=['matin','midi','soir'], ML={matin:'Matin',midi:'Midi',soir:'Soir'};
-const LS='glyco.settings.v1', LH='glyco.hist.v1';
+const C=window.GlycoCalc;
+const M=C.MOMENTS, ML={matin:'Matin',midi:'Midi',soir:'Soir'};
+const LS='glyco.settings.v1', LH='glyco.hist.v1', LP='glyco.pin.v1';
 const $=id=>document.getElementById(id);
-const clone=o=>JSON.parse(JSON.stringify(o));
+const clone=C.clone, num=C.num;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f2=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const sg=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
-const num=s=>{const n=parseFloat(String(s).replace(',','.').trim());return isFinite(n)?n:NaN};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const P=()=>window.Capacitor?.Plugins||{};
 
-function fix(s){
- const o=clone(D);
- if(!s||s.v!==1)return o;
- for(const k of ['t','rapide','lente','lenteDose','lenteMoment','low','hypo'])if(s[k]!==undefined)o[k]=s[k];
- for(const k of M){if(isFinite(s.doses?.[k]))o.doses[k]=s.doses[k];if(/^\d\d:\d\d$/.test(s.horaires?.[k]||''))o.horaires[k]=s.horaires[k]}
- if(Array.isArray(s.steps))o.steps=s.steps.filter(x=>isFinite(x.min)&&isFinite(x.adj)).map(x=>({min:+x.min,adj:+x.adj})).sort((a,b)=>a.min-b.min);
- return o;
-}
-let S=D;
-try{S=fix(JSON.parse(localStorage.getItem(LS)))}catch(e){S=clone(D)}
+let S=C.fix(null);
+try{S=C.fix(JSON.parse(store.get(LS)))}catch(e){}
 let hist=[];
-try{hist=JSON.parse(localStorage.getItem(LH))||[]}catch(e){}
-const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+try{hist=JSON.parse(store.get(LH))||[]}catch(e){}
+const saveLocal=()=>store.set(LS,JSON.stringify(S));
 
 let manual=null;
-
-function toMin(h){const [a,b]=h.split(':').map(Number);return a*60+b}
-function autoMoment(){
- const d=new Date(), n=d.getHours()*60+d.getMinutes();
- const st=M.map(m=>({m,t:toMin(S.horaires[m])})).sort((a,b)=>a.t-b.t);
- let cur=st[st.length-1].m;
- for(const x of st)if(n>=x.t)cur=x.m;
- return cur;
-}
+const autoMoment=()=>C.autoMoment(S.horaires);
 const moment=()=>manual||autoMoment();
 
-function bands(){
- const st=S.steps, out=[];
- if(!st.length)return[{from:null,to:null,adj:0}];
- out.push({from:null,to:st[0].min,adj:S.low});
- st.forEach((x,i)=>out.push({from:x.min,to:st[i+1]?st[i+1].min:null,adj:x.adj}));
- return out;
-}
-function bandOf(g){const b=bands();let i=0;b.forEach((x,k)=>{if(x.from!==null&&g>=x.from)i=k});return{i,b}}
-function color(adj,lo,hi){
+function color(adj,hi){
  if(adj===0)return'#d9f2e6';
  if(adj<0)return'#bcd4ff';
- const t=hi>0?adj/hi:1;
- const a=[255,224,196],z=[255,122,92];
+ const t=hi>0?adj/hi:1,a=[255,224,196],z=[255,122,92];
  return'rgb('+a.map((v,k)=>Math.round(v+(z[k]-v)*t)).join(',')+')';
 }
 
@@ -294,38 +318,36 @@ function render(){
  $('hm').textContent=S.horaires.matin.replace(':','h');$('hd').textContent=S.horaires.midi.replace(':','h');$('hs').textContent=S.horaires.soir.replace(':','h');
  $('autoTxt').textContent=manual?'Moment choisi manuellement':'Moment détecté automatiquement';
  $('backAuto').hidden=!manual;
- const ready=S.t>0;
+ const ready=C.isReady(S);
  $('rlab').textContent=(S.rapide||'Insuline rapide')+' à injecter';
  $('scaleSec').hidden=!ready||!S.steps.length;
  $('setup').hidden=ready;
  const base=S.doses[m];
- const raw=$('g').value.trim(), g=num(raw);
- const ok=raw!==''&&g>=.2&&g<=6;
+ const raw=$('g').value.trim(), g=num(raw), ok=raw!==''&&C.validG(g);
  $('err').textContent=raw!==''&&!ok?'Saisissez la glycémie en g/L, par exemple 1,25':'';
- const noMeal=$('meal').checked;
- const res=$('res'), al=$('alert');
- res.classList.toggle('empty',!ok&&!noMeal);
+ const noMeal=$('meal').checked, al=$('alert');
+ $('res').classList.toggle('empty',!ok&&!noMeal);
  al.hidden=true;
- const {i,b}=ok&&ready?bandOf(g):{i:-1,b:bands()};
+ const r=ok&&ready?C.doseFor(S,g,m):null;
+ const b=r?r.bands:C.bands(S), i=r?r.index:-1;
  if(!ready){
   $('dose').textContent='—';$('pill').textContent='À configurer';
   $('calc').textContent='Saisissez d\'abord le protocole de votre prescription.';
  }else if(noMeal){
   $('dose').textContent='0';$('pill').textContent='Pas de repas';
   $('calc').innerHTML='<b>Pas d\'injection d\'insuline rapide.</b>';
- }else if(ok){
-  const adj=b[i].adj, dose=Math.max(0,base+adj);
-  $('dose').textContent=dose;
-  $('pill').textContent=adj===0?'Dose normale':sg(adj)+' UI';
-  $('calc').innerHTML='Dose '+esc(ML[m].toLowerCase())+' <b>'+base+' UI</b> '+(adj===0?'sans correction':(adj>0?'+ ':'− ')+'correction <b>'+Math.abs(adj)+' UI</b>');
+ }else if(r){
+  $('dose').textContent=r.dose;
+  $('pill').textContent=r.adj===0?'Dose normale':sg(r.adj)+' UI';
+  $('calc').innerHTML='Dose '+esc(ML[m].toLowerCase())+' <b>'+base+' UI</b> '+(r.adj===0?'sans correction':(r.adj>0?'+ ':'− ')+'correction <b>'+Math.abs(r.adj)+' UI</b>');
  }else{
   $('dose').textContent='—';$('pill').textContent=ML[m]+' · '+base+' UI';
   $('calc').textContent='Saisissez votre glycémie pour obtenir la dose.';
  }
- if(ok&&g<S.hypo){al.hidden=false;al.textContent='Glycémie basse ('+f2(g)+' g/L) : traitez d\'abord l\'hypoglycémie selon les consignes de votre médecin.'}
+ if(ok&&ready&&g<S.hypo){al.hidden=false;al.textContent='Glycémie basse ('+f2(g)+' g/L) : traitez d\'abord l\'hypoglycémie selon les consignes de votre médecin.'}
  const hi=Math.max(0,...b.map(x=>x.adj));
- $('bar').innerHTML=b.map((x,k)=>'<div class="bnd'+(k===i?' on':'')+(x.adj===0?' n':'')+'" style="background:'+color(x.adj,S.low,hi)+'">'+(x.adj===0?'Normale':esc(sg(x.adj)))+(x.from!==null?'<i>'+esc(f2(x.from).replace(/0$/,''))+'</i>':'')+'</div>').join('')+(ok&&ready?'<div class="mk" id="mk">'+esc(f2(g))+'</div>':'');
- if(ok&&ready&&i>=0){
+ $('bar').innerHTML=b.map((x,k)=>'<div class="bnd'+(k===i?' on':'')+(x.adj===0?' n':'')+'" style="background:'+color(x.adj,hi)+'">'+(x.adj===0?'Normale':esc(sg(x.adj)))+(x.from!==null?'<i>'+esc(f2(x.from).replace(/0$/,''))+'</i>':'')+'</div>').join('')+(r?'<div class="mk" id="mk">'+esc(f2(g))+'</div>':'');
+ if(r){
   const bx=b[i];let fr;
   if(bx.from===null)fr=Math.min(1,Math.max(.1,g/bx.to));
   else if(bx.to===null)fr=Math.min(.9,.15+(g-bx.from));
@@ -335,7 +357,7 @@ function render(){
  $('lente').hidden=!ready||!S.lente||!(S.lenteDose>0);
  const lm=S.lenteMoment;
  $('lenteTxt').textContent=S.lente+' · '+S.lenteDose+' UI';
- $('lenteSub').textContent='Insuline lente, à faire le '+lm+(m===lm?' : c\'est le moment':'');
+ $('lenteSub').textContent='Insuline lente, à faire le '+lm+(m===lm?' : c\'est le moment':'')+(S.rappel.on&&hasNotif()?' · rappel à '+S.rappel.heure.replace(':','h'):'');
  $('lente').style.outline=m===lm?'2px solid var(--blue)':'none';
  renderHist();
 }
@@ -349,13 +371,29 @@ function logLater(){
  clearTimeout(ht);
  ht=setTimeout(()=>{
   const g=num($('g').value);
-  if(!(g>=.2&&g<=6)||$('meal').checked||!S.t)return;
-  const m=moment(),{i,b}=bandOf(g),d=Math.max(0,S.doses[m]+b[i].adj);
+  if(!C.validG(g)||$('meal').checked||!C.isReady(S))return;
+  const m=moment(),d=C.doseFor(S,g,m).dose;
   if(hist[0]&&hist[0].g===g&&hist[0].m===m&&Date.now()-hist[0].t<6e5)return;
   hist.unshift({g,m,d,t:Date.now()});hist=hist.slice(0,5);
-  try{localStorage.setItem(LH,JSON.stringify(hist))}catch(e){}
-  renderHist();
+  store.set(LH,JSON.stringify(hist));
+  renderHist();syncWidget();
  },2500);
+}
+
+// Widget Android et rappel : disponibles uniquement dans l'application installée.
+function syncWidget(){
+ const W=P().GlycoWidget;if(!W)return;
+ W.update({state:JSON.stringify({ready:C.isReady(S),rapide:S.rapide,doses:S.doses,horaires:S.horaires,last:hist[0]||null})}).catch(()=>{});
+}
+const hasNotif=()=>!!P().LocalNotifications;
+async function syncReminder(){
+ const LN=P().LocalNotifications;if(!LN)return;
+ try{await LN.cancel({notifications:[{id:1}]})}catch(e){}
+ if(!(S.rappel.on&&S.lente&&S.lenteDose>0))return;
+ const [h,mi]=S.rappel.heure.split(':').map(Number);
+ try{
+  await LN.schedule({notifications:[{id:1,title:S.lente+' · '+S.lenteDose+' UI',body:'C\'est l\'heure de votre insuline lente.',schedule:{on:{hour:h,minute:mi},allowWhileIdle:true},smallIcon:'ic_stat_glyco',iconColor:'#2F5BFF'}]});
+ }catch(e){}
 }
 
 $('g').addEventListener('input',()=>{render();logLater()});
@@ -365,6 +403,71 @@ $('backAuto').addEventListener('click',()=>{manual=null;render()});
 setInterval(()=>{if(!manual)render()},30000);
 addEventListener('resize',render);
 
+// Code de verrouillage
+async function hash(pin){
+ const t='glyco:'+pin;
+ try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return'djb2:'+h}
+}
+let unlocked=false, pinMode=null, pinBuf='', pinFirst='', pinDone=null, forgotArm=false;
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<button type="button" class="t" data-k="x">Annuler</button>':'<button type="button" data-k="'+k+'"'+(k==='⌫'?' class="t" aria-label="Effacer"':'')+'>'+k+'</button>').join('');
+function pinShow(mode,done){
+ pinMode=mode;pinDone=done;pinBuf='';pinFirst='';forgotArm=false;
+ $('pinForgot').textContent='Code oublié ?';$('pinForgot').hidden=mode!=='unlock';
+ pinMsg(mode==='unlock'?'Saisissez votre code pour ouvrir les réglages':'Choisissez un code à 4 chiffres');
+ $('pinT').textContent=mode==='unlock'?'Réglages verrouillés':'Nouveau code';
+ $('pin').hidden=false;dots();
+}
+function pinMsg(t,bad){$('pinP').textContent=t;$('pinP').classList.toggle('bad',!!bad)}
+function dots(){[...$('dots').children].forEach((d,k)=>d.classList.toggle('f',k<pinBuf.length))}
+function pinFail(t){pinBuf='';dots();pinMsg(t,true);const d=$('dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}
+function pinHide(){$('pin').hidden=true;pinMode=null}
+async function pinFull(){
+ if(pinMode==='unlock'){
+  if(await hash(pinBuf)===store.get(LP)){unlocked=true;pinHide();pinDone&&pinDone()}else pinFail('Code incorrect');
+ }else if(!pinFirst){pinFirst=pinBuf;pinBuf='';dots();pinMsg('Confirmez le code')}
+ else if(pinBuf===pinFirst){store.set(LP,await hash(pinBuf));unlocked=true;pinHide();pinUi();pinDone&&pinDone()}
+ else{pinFirst='';pinFail('Les codes ne correspondent pas, recommencez')}
+}
+$('pad').addEventListener('click',e=>{
+ const k=e.target.closest('button')?.dataset.k;if(!k)return;
+ if(k==='x'){pinHide();return}
+ if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);dots();return}
+ if(pinBuf.length<4){pinBuf+=k;dots();if(pinBuf.length===4)pinFull()}
+});
+document.addEventListener('keydown',e=>{if(!pinMode)return;if(/^\d$/.test(e.key))$('pad').querySelector('[data-k="'+e.key+'"]').click();else if(e.key==='Backspace')$('pad').querySelector('[data-k="⌫"]').click();else if(e.key==='Escape')pinHide()});
+$('pinForgot').addEventListener('click',()=>{
+ if(!forgotArm){forgotArm=true;$('pinForgot').textContent='Toucher encore pour effacer le code et tous les réglages';return}
+ store.del(LP);store.del(LS);store.del(LH);location.reload();
+});
+function pinUi(){const on=!!store.get(LP);$('pinTxt').textContent=on?'Code activé':'Aucun code';$('pinSet').textContent=on?'Modifier':'Définir';$('pinDel').hidden=!on}
+$('pinSet').addEventListener('click',()=>pinShow('set',()=>{$('bkMsg').textContent=''}));
+$('pinDel').addEventListener('click',()=>{store.del(LP);pinUi()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)unlocked=false});
+
+// Sauvegarde
+async function copy(t){
+ try{if(P().Clipboard){await P().Clipboard.write({string:t});return true}}catch(e){}
+ try{await navigator.clipboard.writeText(t);return true}catch(e){return false}
+}
+$('bkCopy').addEventListener('click',async()=>{
+ $('bkIn').hidden=true;
+ if(!C.isReady(S)){$('bkMsg').textContent='Enregistrez d\'abord votre protocole.';return}
+ const code=C.encodeBackup(S),o=$('bkOut');o.value=code;o.hidden=false;
+ const ok=await copy(code);
+ $('bkMsg').textContent=ok?'Code copié. Collez-le dans vos notes ou un e-mail.':'Sélectionnez le code ci-dessus et copiez-le.';
+ if(!ok){o.focus();o.select()}
+});
+$('bkOpen').addEventListener('click',()=>{$('bkOut').hidden=true;$('bkIn').hidden=false;$('bkMsg').textContent='';$('bkTxt').focus()});
+$('bkGo').addEventListener('click',()=>{
+ try{
+  const R=C.decodeBackup($('bkTxt').value);
+  fill(R);$('bkIn').hidden=true;$('bkTxt').value='';
+  $('bkMsg').textContent='Réglages chargés : vérifiez-les puis touchez Enregistrer.';
+  $('sheet').scrollTo({top:0,behavior:'smooth'});
+ }catch(e){$('bkMsg').textContent=e.message==='incomplet'?'Ce code ne contient pas de protocole complet.':'Code de sauvegarde non reconnu.'}
+});
+
 // Réglages
 let E=null, lenteM='soir';
 function stepRows(){
@@ -373,16 +476,18 @@ function stepRows(){
 }
 function stepper(k,v){return'<div class="stp"><button data-s="'+k+'" data-d="-1" aria-label="Moins">−</button><output id="adj'+k+'">'+esc(sg(v))+'</output><button data-s="'+k+'" data-d="1" aria-label="Plus">+</button></div>'}
 function lenteRow(){$('sLm').innerHTML=M.map(m=>'<button type="button" data-lm="'+m+'" aria-pressed="'+(m===lenteM)+'">'+ML[m]+'</button>').join('')}
+function rpUi(){$('rpTime').hidden=!$('sRp').checked}
 function fill(src){
- E=clone(src||S);lenteM=M.includes(E.lenteMoment)?E.lenteMoment:'soir';
+ E=clone(src||S);lenteM=E.lenteMoment;
  const v=x=>x===null||x===undefined?'':x;
  $('sRap').value=E.rapide;$('sLen').value=E.lente;$('sLd').value=v(E.lenteDose);
  $('sDm').value=v(E.doses.matin);$('sDd').value=v(E.doses.midi);$('sDs').value=v(E.doses.soir);
  $('sHm').value=E.horaires.matin;$('sHd').value=E.horaires.midi;$('sHs').value=E.horaires.soir;
  $('sHy').value=String(E.hypo).replace('.',',');
+ $('rpBox').hidden=!hasNotif();$('sRp').checked=E.rappel.on;$('sRh').value=E.rappel.heure;rpUi();
  $('serr').textContent='';
  $('intro').hidden=S.t>0;$('stitle').textContent=S.t>0?'Réglages':'Bienvenue';
- stepRows();lenteRow();
+ stepRows();lenteRow();pinUi();
 }
 function readMins(){E.steps.forEach((x,k)=>{const el=$('min'+k);if(el)x.min=num(el.value)})}
 $('steps').addEventListener('click',e=>{
@@ -395,17 +500,25 @@ $('steps').addEventListener('click',e=>{
 });
 $('addStep').addEventListener('click',()=>{readMins();const l=E.steps[E.steps.length-1];E.steps.push(l?{min:Math.round((l.min+.4)*100)/100,adj:l.adj+1}:{min:1,adj:0});stepRows();$('min'+(E.steps.length-1)).focus()});
 $('sLm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lenteM=b.dataset.lm;lenteRow()}});
+$('sRp').addEventListener('change',async()=>{
+ rpUi();
+ if(!$('sRp').checked)return;
+ try{const p=await P().LocalNotifications.requestPermissions();if(p.display!=='granted'){$('sRp').checked=false;rpUi();$('serr').textContent='Autorisez les notifications de Glyco dans les paramètres d\'Android pour recevoir le rappel.'}}catch(e){}
+});
 const isOpen=()=>$('sheet').classList.contains('open');
-function openSheet(){fill();$('sheet').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>$('closeSet').focus(),50)}
+function openSheet(){fill();$('bkOut').hidden=true;$('bkIn').hidden=true;$('bkMsg').textContent='';$('sheet').classList.add('open');$('sheet').scrollTop=0;document.body.style.overflow='hidden';setTimeout(()=>$('closeSet').focus(),50)}
 function hideSheet(){$('sheet').classList.remove('open');document.body.style.overflow='';$('openSet').focus()}
-const go=()=>{history.pushState({s:1},'','#reglages');openSheet()};
+const go=()=>{
+ const open=()=>{history.pushState({s:1},'','#reglages');openSheet()};
+ if(store.get(LP)&&!unlocked)pinShow('unlock',open);else open();
+};
 $('openSet').addEventListener('click',go);
 $('setup').addEventListener('click',go);
 const close=()=>{if(history.state&&history.state.s)history.back();else hideSheet()};
-addEventListener('popstate',()=>{if(isOpen())hideSheet()});
+addEventListener('popstate',()=>{if(pinMode)pinHide();if(isOpen())hideSheet()});
 if(location.hash==='#reglages')history.replaceState(null,'',location.pathname);
 $('closeSet').addEventListener('click',close);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen())close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()&&!pinMode)close()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!manual)render()});
 $('save').addEventListener('click',()=>{
  readMins();
@@ -420,13 +533,16 @@ $('save').addEventListener('click',()=>{
  if(E.steps.some(x=>!(x.min>0&&x.min<10))){er.textContent='Un seuil de palier est invalide.';return}
  const st=E.steps.slice().sort((a,b)=>a.min-b.min);
  if(st.some((x,k)=>k&&x.min===st[k-1].min)){er.textContent='Deux paliers ont le même seuil.';return}
- S={v:1,t:Date.now(),rapide:$('sRap').value.trim(),lente:$('sLen').value.trim(),lenteDose:ld===null?null:Math.round(ld),lenteMoment:lenteM,doses:ints,horaires:hs,low:E.low,steps:st,hypo:hy};
- saveLocal();
+ const rp={on:$('sRp').checked,heure:/^\d\d:\d\d$/.test($('sRh').value)?$('sRh').value:'21:00'};
+ if(rp.on&&!($('sLen').value.trim()&&ld>0)){er.textContent='Indiquez le nom et la dose de l\'insuline lente pour activer le rappel.';return}
+ S=C.fix({v:1,t:Date.now(),rapide:$('sRap').value.trim(),lente:$('sLen').value.trim(),lenteDose:ld,lenteMoment:lenteM,rappel:rp,doses:ints,horaires:hs,low:E.low,steps:st,hypo:hy});
+ saveLocal();syncReminder();syncWidget();
  close();render();
 });
 
 render();
-if(!S.t)go();
+if(!C.isReady(S))go();
+syncWidget();
 if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
