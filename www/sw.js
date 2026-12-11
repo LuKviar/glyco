@@ -1,5 +1,5 @@
 // Glyco : cache hors ligne de l'application.
-const CACHE = 'glyco-v1.0.0';
+const CACHE = 'glyco-v1.0.1';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',

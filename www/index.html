@@ -65,7 +65,7 @@ button{cursor:pointer;border:0;background:none}
  <div class="wrap">
   <div class="top">
    <div class="brand">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdd8ff"/></linearGradient></defs><path d="M30 5C30 5 10 28 10 42a20 20 0 0 0 40 0C50 28 30 5 30 5Z" fill="url(#lg)"/><path d="M20 41a10 10 0 0 0 8 10" stroke="#2f5bff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".55"/><circle cx="48" cy="48" r="13" fill="#ff6b4a" stroke="#1f3fd6" stroke-width="3"/><path d="M48 42v12M42 48h12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <svg viewBox="10 4 54 60" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdd8ff"/></linearGradient></defs><path d="M32 6C32 6 13 28 13 41a19 19 0 0 0 38 0C51 28 32 6 32 6Z" fill="url(#lg)"/><path d="M22 41a10 10 0 0 0 8 10" stroke="#2f5bff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".55"/><circle cx="47" cy="49" r="11.5" fill="#ff6b4a" stroke="#1f3fd6" stroke-width="3"/><path d="M47 43.5v11M41.5 49h11" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>
     <h1>Glyco</h1>
    </div>
    <button class="icon" id="openSet" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
@@ -180,6 +180,9 @@ main{padding-top:20px;padding-bottom:40px}
 .in[type=time]{width:130px}
 .in:focus{border-color:var(--blue);outline:none}
 .stp{display:flex;align-items:center;gap:4px}
+.mseg{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);padding:4px;border-radius:16px}
+.mseg button{min-height:44px;border-radius:12px;font-weight:600;color:var(--mut);text-align:center;transition:background .2s,color .2s}
+.mseg button[aria-pressed=true]{background:var(--blue);color:#fff}
 .stp button{width:44px;height:44px;border-radius:12px;background:var(--soft);font:600 22px Outfit,sans-serif}
 .stp output{width:54px;text-align:center;font:600 18px Outfit,sans-serif}
 .del{width:44px;height:44px;border-radius:12px;color:var(--coral);font-size:22px}
@@ -218,7 +221,7 @@ main{padding-top:20px;padding-bottom:40px}
    <p>Facultatif : un rappel s'affiche au moment choisi.</p>
    <div class="row"><label for="sLen">Nom</label><input class="in w" id="sLen" placeholder="Facultatif"></div>
    <div class="row"><label for="sLd">Dose (UI)</label><input class="in" id="sLd" inputmode="numeric" placeholder="UI"></div>
-   <div class="row"><span class="l">Moment</span><div class="stp" id="sLm"></div></div>
+   <div class="row"><span class="l">Moment du rappel</span><div class="mseg" id="sLm" role="group" aria-label="Moment du rappel"></div></div>
   </div>
   <div class="grp">
    <h3>Alerte glycémie basse</h3>
@@ -369,7 +372,7 @@ function stepRows(){
  $('steps').innerHTML=(E.steps.length?low:'')+E.steps.map((x,k)=>'<div class="row"><span class="l" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">À partir de <input class="in" style="width:84px" id="min'+k+'" data-k="'+k+'" inputmode="decimal" value="'+esc(String(x.min).replace('.',','))+'" aria-label="Seuil du palier '+(k+1)+' en g/L"></span>'+stepper(k,x.adj)+'<button class="del" data-del="'+k+'" aria-label="Supprimer ce palier">×</button></div>').join('');
 }
 function stepper(k,v){return'<div class="stp"><button data-s="'+k+'" data-d="-1" aria-label="Moins">−</button><output id="adj'+k+'">'+esc(sg(v))+'</output><button data-s="'+k+'" data-d="1" aria-label="Plus">+</button></div>'}
-function lenteRow(){$('sLm').innerHTML=M.map(m=>'<button class="btn '+(m===lenteM?'pri':'ghost')+'" data-lm="'+m+'" style="padding:0 12px">'+ML[m]+'</button>').join('')}
+function lenteRow(){$('sLm').innerHTML=M.map(m=>'<button type="button" data-lm="'+m+'" aria-pressed="'+(m===lenteM)+'">'+ML[m]+'</button>').join('')}
 function fill(src){
  E=clone(src||S);lenteM=M.includes(E.lenteMoment)?E.lenteMoment:'soir';
  const v=x=>x===null||x===undefined?'':x;
