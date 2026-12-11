@@ -27,9 +27,7 @@ jobs:
           cache: gradle
 
       - name: Accepter les licences du SDK Android
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -o 'platforms;android-[0-9.]*' | sort -uV | tail -4
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Déterminer la version
         run: |
